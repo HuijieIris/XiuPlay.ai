@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="build/icon.png" width="112" alt="XiuPlay.ai app icon">
+  <img src="docs/images/xiuplay-app-icon.png" width="112" alt="XiuPlay.ai app icon">
 </p>
 
 <h1 align="center">XiuPlay.ai</h1>
