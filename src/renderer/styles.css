@@ -6500,23 +6500,31 @@ a {
 }
 
 .app-shell.view-home {
-  background-color: #e8f3ff;
-  background-image:
-    linear-gradient(180deg, rgba(247, 251, 255, 0.03) 0%, rgba(247, 251, 255, 0.12) 42%, rgba(249, 251, 255, 0.58) 100%),
-    radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 58%, transparent 78%),
-    url('../../docs/images/noobi-snow-mountain-hero.png');
-  background-position: center, center, center 46%;
-  background-repeat: no-repeat;
-  background-size: cover, cover, cover;
-  image-rendering: pixelated;
+  background: #b6a0f7;
+}
+
+.view-home .home-dashboard {
+  background: #b6a0f7 url('./assets/xiuplay-lavender-cloud-sea.png') center / cover no-repeat;
+}
+
+.view-home .project-rail {
+  background:
+    radial-gradient(ellipse at 76% 37%, #fbf2fa 0%, transparent 48%),
+    linear-gradient(155deg, #e2dff5, #f2eaf8 58%, #e4def2);
 }
 
 :root[data-theme='dark'] .app-shell.view-home {
-  background-color: #15213a;
+  background-color: #1f1836;
+}
+
+:root[data-theme='dark'] .view-home .home-dashboard {
   background-image:
-    linear-gradient(180deg, rgba(12, 20, 38, 0.38), rgba(12, 18, 32, 0.76)),
-    radial-gradient(ellipse at 50% 38%, rgba(31, 45, 72, 0.06), rgba(12, 18, 32, 0.58) 78%),
-    url('../../docs/images/noobi-snow-mountain-hero.png');
+    linear-gradient(180deg, rgba(24, 19, 53, 0.48), rgba(15, 13, 32, 0.68)),
+    url('./assets/xiuplay-lavender-cloud-sea.png');
+}
+
+:root[data-theme='dark'] .view-home .project-rail {
+  background: linear-gradient(155deg, #252038, #201b31 58%, #29243a);
 }
 
 .view-home .workspace {
@@ -6875,7 +6883,7 @@ a {
 
 .home-hero-content {
   display: grid;
-  width: min(100%, 980px);
+  width: min(92%, 1160px);
   margin: 0 auto;
   justify-items: center;
   padding: clamp(88px, 15vh, 160px) 18px 50px;
@@ -6900,7 +6908,7 @@ a {
 }
 
 .home-hero-content > p {
-  max-width: 680px;
+  max-width: 860px;
   margin: 17px 0 0;
   color: var(--studio-muted);
   font-size: 15px;
@@ -6922,6 +6930,58 @@ a {
   text-align: left;
   backdrop-filter: blur(28px) saturate(1.7);
   -webkit-backdrop-filter: blur(28px) saturate(1.7);
+}
+
+:root:not([data-theme='dark']) .view-home .home-prompt-card {
+  border-color: rgba(255, 250, 255, 0.77);
+  background:
+    radial-gradient(ellipse at 50% 76%, rgba(255, 238, 200, 0.8), transparent 58%),
+    linear-gradient(115deg, rgba(245, 220, 255, 0.92), rgba(255, 217, 249, 0.92) 58%, rgba(241, 214, 255, 0.92));
+  box-shadow: 0 16px 42px rgba(66, 40, 122, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.home-sky-streak {
+  position: absolute;
+  z-index: 0;
+  top: 8%;
+  left: 2%;
+  width: min(350px, 38vw);
+  height: 22px;
+  opacity: 0;
+  pointer-events: none;
+  animation: home-sky-pass 16s linear infinite;
+}
+
+.home-sky-streak::before,
+.home-sky-streak::after {
+  position: absolute;
+  content: '';
+}
+
+.home-sky-streak::before {
+  top: 10px;
+  right: 14px;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #fff8ff 94%);
+  box-shadow: 0 6px 5px rgba(244, 216, 255, 0.45), 0 -6px 6px rgba(247, 222, 255, 0.5);
+}
+
+.home-sky-streak::after {
+  inset: 0 0 0 auto;
+  width: 30px;
+  background: #fff8ff;
+  clip-path: polygon(0 12%, 22% 12%, 53% 38%, 100% 44%, 100% 56%, 53% 62%, 22% 88%, 0 88%, 28% 50%);
+}
+
+@keyframes home-sky-pass {
+  0%, 100% { opacity: 0; transform: translateX(-30%); }
+  4% { opacity: 0.95; }
+  18% { opacity: 0; transform: translateX(135%); }
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 680px) {
+  .home-sky-streak { display: none; }
 }
 
 .home-prompt-card.is-dragging {
