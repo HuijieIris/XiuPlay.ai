@@ -5,8 +5,8 @@
 <h1 align="center">XiuPlay.ai</h1>
 
 <p align="center">
-  <strong>Turn one game idea into a reviewed, playable Web or Godot game.</strong><br>
-  A local-first desktop production agent powered by Codex App Server and Godot 4.
+  <strong>Turn your story idea into a playable, editable, shareable interactive story game.</strong><br>
+  A local desktop creation tool for interactive storytellers, game enthusiasts, and indie developers.
 </p>
 
 <p align="center">
@@ -23,9 +23,11 @@
 </p>
 
 
+**Mystery investigations and female-oriented interactive fiction** are two focus areas. Start with characters, clues, and player choices, then design branching dialogue and multiple endings. The platform also supports other genres and both 2D and 3D formats. Open the built-in mystery demo from the desktop app’s sidebar to play it in your browser.
+
 XiuPlay.ai gives Codex a bounded game-production loop instead of asking one agent to improvise everything in a single pass. A read-only Planner scopes the work, an Implementer builds inside an isolated project directory, an independent Reviewer checks the result, and the host builds and plays the production output before completion. Failed review, build or playtest checks return to the same Implementer for up to three repair rounds.
 
-> **Current status:** developer preview for macOS. No signed or notarized binary is published yet; run it from source. The output is a standalone Web or Godot 4 project in your own workspace.
+> **Current status:** macOS developer preview. [Download the Apple silicon desktop app](https://github.com/HuijieIris/XiuPlay.ai/releases/latest) or run from source. The download is unsigned and unnotarized.
 
 ## Why XiuPlay.ai
 
