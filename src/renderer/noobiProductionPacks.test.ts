@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import xiuxiuAvatar from './assets/xiuxiu-avatar.png';
 import { NOOBI_PACK_IDS } from '../shared/contracts';
 import { noobiManifestSources } from './noobiAnimation';
 import { noobiProductionPack } from './noobiProductionPacks';
@@ -11,7 +12,10 @@ describe('XiuPlay.ai production packs', () => {
       expect(pack.id).toBe(packId);
       expect(pack.sceneImage).toMatch(/\.png$/);
       expect(Object.keys(pack.spriteManifest.animations)).toHaveLength(16);
-      expect(noobiManifestSources(pack.spriteManifest).length).toBeGreaterThanOrEqual(30);
+      const sources = noobiManifestSources(pack.spriteManifest);
+      // Classic keeps the animation timings but uses one Xiuxiu portrait for every frame.
+      if (packId === 'classic') expect(sources).toEqual([xiuxiuAvatar]);
+      else expect(sources.length).toBeGreaterThanOrEqual(30);
       expect(pack.spriteManifest.canvas).toEqual({
         width: 252,
         height: 336,

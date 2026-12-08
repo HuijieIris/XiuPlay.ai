@@ -1,3 +1,4 @@
+import brandLogo from '../assets/xiuplay-logo.png';
 import {
   FolderKanban,
   Gauge,
@@ -152,7 +153,7 @@ export function ProjectRail({
               </button>
             ) : (
               <div className="brand is-static" aria-label="XiuPlay.ai">
-                <span className="brand-monogram" aria-hidden="true">X</span>
+                <img src={brandLogo} alt="" width="38" height="38" style={{ borderRadius: 9 }} />
                 <span className="brand-copy">
                   <strong>XiuPlay.ai</strong>
                   <small>AI GAME STUDIO</small>
@@ -167,7 +168,7 @@ export function ProjectRail({
               title={collapsed ? '展开首页侧栏' : '返回首页'}
               onClick={collapsed ? onToggleCollapse : onHome}
             >
-              {collapsed ? <span className="brand-monogram" aria-hidden="true">X</span> : null}
+              {<img src={brandLogo} alt="" width="38" height="38" style={{ borderRadius: 9 }} />}
               <span className="brand-copy">
                 <strong>XiuPlay.ai</strong>
                 <small>AI GAME STUDIO</small>
@@ -201,9 +202,9 @@ export function ProjectRail({
             <Home size={17} />
             <span>首页</span>
           </button>
-          <button type="button" onClick={onPlayDemo} title="在浏览器试玩《雨夜来信》">
+          <button type="button" onClick={onPlayDemo} title="在浏览器试玩互动悬疑剧本《午夜疑案》">
             <Play size={17} />
-            <span>试玩《雨夜来信》</span>
+            <span>试玩《午夜疑案》</span>
           </button>
         </nav>
 

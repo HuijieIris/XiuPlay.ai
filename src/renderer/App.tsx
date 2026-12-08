@@ -262,7 +262,7 @@ export function App() {
       openSettings();
       return false;
     }
-    if (!runtime.account) {
+    if (settings?.agentProvider !== 'qwen' && !runtime.account) {
       setError('请先登录 ChatGPT，再启动游戏 Agent。');
       openSettings();
       return false;
@@ -611,7 +611,7 @@ export function App() {
                 imageGenerationAvailable={imageGenerationAvailable}
                 disabled={
                   runtime.state !== 'ready' ||
-                  !runtime.account ||
+                  (settings.agentProvider !== 'qwen' && !runtime.account) ||
                   !imageGenerationAvailable
                 }
                 onRun={runProject}

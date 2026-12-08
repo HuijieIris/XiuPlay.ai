@@ -21,6 +21,9 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type {
+  AgentProviderId,
+  AgentProviderStatus,
+  ProviderCredentialStatus,
   AppSettings,
   LoginStartResult,
   RuntimeStatus,
@@ -32,7 +35,8 @@ import {
   DEFAULT_NOOBI_SOLO_SCENE_ID,
   DEFAULT_NOOBI_STAGE_MODE,
 } from '../../shared/contracts';
-import { runtimeLabel, toMessage } from '../ui';
+import { toMessage } from '../ui';
+import xiuxiu from '../assets/xiuxiu-cutout.png';
 import { Modal } from './Modal';
 import { EnvironmentSettings } from './EnvironmentSettings';
 import { NoobiCrewPicker } from './NoobiCrewPicker';
@@ -58,7 +62,7 @@ interface SettingsModalProps {
 }
 
 const SECTIONS = [
-  { id: 'account', label: 'Codex 账户', detail: '登录与运行时', icon: KeyRound },
+  { id: 'account', label: '运行时与账户', detail: '登录与运行时', icon: KeyRound },
   { id: 'environment', label: '环境管理', detail: 'Node、Codex、Godot', icon: Cpu },
   { id: 'media', label: '媒体 API', detail: '图像、音频、3D', icon: Boxes },
   { id: 'defaults', label: '项目默认值', detail: '目录、模型、推理', icon: Settings2 },
@@ -87,6 +91,55 @@ export function SettingsModal({
   const extensions = useExtensionSettings(setMessage);
 
   useEffect(() => setDraft(value), [value]);
+
+  const [providers, setProviders] = useState<AgentProviderStatus[]>([]);
+  const [credentials, setCredentials] = useState<ProviderCredentialStatus[]>([]);
+
+  useEffect(() => {
+    if (section !== 'account' || busy) return;
+    let current = true;
+    Promise.all([window.noobi.listAgentProviders(), window.noobi.listProviderCredentials()])
+      .then(([statuses, keys]) => {
+        if (current) {
+          setProviders(statuses);
+          setCredentials(keys);
+        }
+      })
+      .catch((error) => { if (current) setMessage(toMessage(error)); });
+    return () => { current = false; };
+  }, [section, busy, value.agentProvider]);
+
+  async function selectProvider(provider: AgentProviderId) {
+    setBusy(true);
+    setMessage('');
+    try {
+      const result = await window.noobi.selectAgentProvider(provider);
+      setLogin(null);
+      setProviders(result.agentProviders);
+      onRuntime(result.runtime);
+      onSaved(result.settings);
+    } catch (error) {
+      setMessage(toMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveQwenKey(key: string) {
+    setBusy(true);
+    setMessage('');
+    try {
+      const result = await window.noobi.setProviderApiKey('qwen', key);
+      setProviders(result.agentProviders);
+      setCredentials(result.credentials);
+      onRuntime(result.runtime);
+      setMessage('百炼密钥已更新。' + (result.imageService?.message ?? ''));
+    } catch {
+      setMessage('密钥更新失败，请检查百炼密钥和系统钥匙串后重试。');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const selectedModel = useMemo(
     () => runtime.models.find((item) => item.model === draft.defaultModel),
@@ -219,6 +272,11 @@ export function SettingsModal({
         <div className="settings-page">
           {section === 'account' ? (
             <AccountSettings
+              provider={value.agentProvider}
+              status={providers.find((item) => item.id === value.agentProvider)}
+              credential={credentials.find((item) => item.provider === 'qwen')}
+              onSelect={selectProvider}
+              onKey={saveQwenKey}
               runtime={runtime}
               login={login}
               busy={busy}
@@ -438,6 +496,7 @@ export function SettingsModal({
 }
 
 function AccountSettings({
+  provider, status, credential, onSelect, onKey,
   runtime,
   login,
   busy,
@@ -445,6 +504,11 @@ function AccountSettings({
   onLogin,
   onLogout,
 }: {
+  provider: AgentProviderId;
+  status?: AgentProviderStatus;
+  credential?: ProviderCredentialStatus;
+  onSelect: (provider: AgentProviderId) => Promise<void>;
+  onKey: (key: string) => Promise<void>;
   runtime: RuntimeStatus;
   login: LoginStartResult | null;
   busy: boolean;
@@ -452,41 +516,50 @@ function AccountSettings({
   onLogin: () => void;
   onLogout: () => void;
 }) {
+  const [key, setKey] = useState('');
   return (
-    <section>
-      <SettingsHeading
-        eyebrow="CODEX APP SERVER"
-        title="运行时与账户"
-        description="XiuPlay.ai 通过官方 App Server 使用 Codex；认证在系统浏览器中完成。"
-        action={
-          <button className="secondary-button compact" type="button" disabled={busy} onClick={onRefresh}>
-            <RefreshCw size={13} className={busy ? 'spin' : ''} /> 刷新
-          </button>
-        }
-      />
-
-      <div className={`runtime-card state-${runtime.state}`}>
-        <div className="runtime-card-heading">
-          <span className={`runtime-dot state-${runtime.state}`} />
-          <div>
-            <strong>{runtimeLabel(runtime)}</strong>
-            <small>{runtime.version ?? 'VERSION UNKNOWN'}</small>
-          </div>
+    <section className="provider-settings">
+      <header className="provider-hero">
+        <div>
+          <h3>运行时与账户</h3>
+          <p>选择为你的游戏编写代码、生成素材的模型服务。</p>
         </div>
-        {runtime.error ? <p className="runtime-error">{runtime.error}</p> : null}
-        <dl>
-          <div><dt>Binary</dt><dd>{runtime.binaryPath ?? '尚未定位'}</dd></div>
-          <div><dt>Codex Home</dt><dd>{runtime.codexHome ?? '尚未启动'}</dd></div>
-          <div><dt>Models</dt><dd>{runtime.models.length}</dd></div>
-          <div><dt>Image route</dt><dd>{runtime.capabilities.externalImageGeneration ? '外部 API 优先' : runtime.capabilities.imageGeneration ? 'Codex ImageGen' : '当前不可用'}</dd></div>
-          <div><dt>Media tools</dt><dd>{runtime.state === 'ready' ? '素材库 / 音效已接入' : '等待运行时'}</dd></div>
-        </dl>
-      </div>
-
-      <div className="account-card">
+        <img src={xiuxiu} alt="" />
+      </header>
+      <fieldset className="provider-options" disabled={busy}>
+        <legend>模型服务</legend>
+        {(['openai', 'qwen'] as const).map((id) => (
+          <label key={id}>
+            <input type="radio" name="account-provider" value={id} checked={provider === id}
+              onChange={() => { setKey(''); void onSelect(id); }} />
+            {id === 'openai' ? <SquareTerminal size={22} /> : <Boxes size={22} />}
+            <span><strong>{id === 'openai' ? 'ChatGPT / Codex' : '通义千问'}</strong>
+              <small>{id === 'openai' ? 'ChatGPT 账户授权' : '阿里云百炼 API Key'}</small></span>
+          </label>
+        ))}
+      </fieldset>
+      {provider === 'qwen' ? (
+        <form className="account-card" onSubmit={(event) => {
+          event.preventDefault();
+          if (busy || !key.trim()) return;
+          void onKey(key.trim());
+          setKey('');
+        }}>
+          <div className="account-copy">
+            <label>百炼 API Key
+              <input type="password" autoComplete="off" value={key} disabled={busy}
+                onChange={(event) => setKey(event.target.value)} />
+            </label>
+            <small>{credential ? (credential.hasApiKey ? '已保存密钥，可输入新密钥替换。' : '尚未配置密钥。') : '正在读取密钥状态…'}</small>
+            <small role="status">{status?.blockers.join('；') || (status?.ready ? '千问运行时已就绪' : '正在读取运行时状态…')}</small>
+            {status?.warnings.map((warning) => <small key={warning}>{warning}</small>)}
+          </div>
+          <button className="primary-button compact" type="submit" disabled={busy || !key.trim() || credential?.encryptionAvailable === false}>保存密钥</button>
+        </form>
+      ) : <div className="account-card">
         <div className="account-icon"><SquareTerminal size={20} /></div>
         <div className="account-copy">
-          <span>CHATGPT / CODEX ACCOUNT</span>
+          <span>ChatGPT 账户</span>
           <strong>{runtime.account?.email ?? '尚未登录'}</strong>
           <small>{runtime.account?.planType ?? runtime.account?.type ?? '使用 ChatGPT 账号授权 Codex'}</small>
         </div>
@@ -499,9 +572,9 @@ function AccountSettings({
             <LogIn size={13} /> 登录
           </button>
         )}
-      </div>
+      </div>}
 
-      {login ? (
+      {provider !== 'qwen' && login ? (
         <div className="login-instructions">
           <Monitor size={17} />
           <div>
@@ -517,6 +590,20 @@ function AccountSettings({
           </div>
         </div>
       ) : null}
+      <div className="provider-runtime">
+        <details>
+          <summary><span className={`runtime-dot state-${runtime.state}`} />运行时详情</summary>
+          <dl>
+            <dt>版本</dt><dd>{runtime.version ?? '未知'}</dd>
+            <dt>可用模型</dt><dd>{runtime.models.length}</dd>
+            <dt>图片服务</dt><dd>{runtime.capabilities.externalImageGeneration ? '外部 API' : runtime.capabilities.imageGeneration ? 'Codex ImageGen' : '当前不可用'}</dd>
+            <dt>程序路径</dt><dd>{runtime.binaryPath ?? '尚未定位'}</dd>
+            <dt>运行目录</dt><dd>{runtime.codexHome ?? '尚未启动'}</dd>
+          </dl>
+        </details>
+        <button className="secondary-button compact" disabled={busy} onClick={onRefresh}><RefreshCw size={14} />刷新状态</button>
+      </div>
+      {runtime.error && <p className="runtime-error">{runtime.error}</p>}
     </section>
   );
 }

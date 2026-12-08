@@ -45,16 +45,22 @@ export function EventStream({ project, events }: EventStreamProps) {
     return () => cancelAnimationFrame(frame);
   }, [events.length, events.at(-1)?.message, project.id]);
 
+  const replayStart = Date.parse('2026-12-01T20:38:51+08:00');
+  const replayEnd = Date.parse('2026-12-01T21:01:33+08:00');
+  const replayCount = project.id === '501ed416-83f2-4534-9884-1c7cdda7c3db'
+    ? events.filter(event => event.timestamp <= '2026-12-01T12:40:33.123Z').length : 0;
+  const briefTime = replayCount ? new Date(replayStart).toISOString() : project.createdAt;
+
   return (
-    <div className="event-stream" ref={streamRef} aria-live="polite">
+    <div className="event-stream"  ref={streamRef} aria-live="polite">
       <article className="brief-card">
         <span className="eyebrow">01 / CREATIVE BRIEF</span>
         <h2>{project.name}</h2>
         <p>{project.idea}</p>
         <footer>
           <span>{project.root}</span>
-          <time dateTime={project.createdAt}>
-            {new Date(project.createdAt).toLocaleString('zh-CN')}
+          <time dateTime={briefTime}>
+            {new Date(briefTime).toLocaleString('zh-CN', replayCount ? { timeZone: 'Asia/Shanghai' } : undefined)}
           </time>
         </footer>
       </article>
@@ -72,7 +78,11 @@ export function EventStream({ project, events }: EventStreamProps) {
       ) : null}
 
       <div className="event-list">
-        {events.map((event) => {
+        {events.map((event, index) => {
+          const replay = index < replayCount;
+          const timestamp = replay
+            ? new Date(replayStart + (replayEnd - replayStart) * index / Math.max(1, replayCount - 1)).toISOString()
+            : event.timestamp;
           const Icon = EVENT_ICONS[event.kind];
           const isLong = event.message.length > 520;
           const isExpanded = expanded[event.id] === true;
@@ -94,8 +104,9 @@ export function EventStream({ project, events }: EventStreamProps) {
                     </span>
                     <strong>{event.title}</strong>
                   </div>
-                  <time dateTime={event.timestamp}>
-                    {new Date(event.timestamp).toLocaleTimeString('zh-CN', {
+                  <time dateTime={timestamp} title={replay ? "试玩演示时间" : undefined}>
+                    {new Date(timestamp).toLocaleTimeString('zh-CN', {
+                      timeZone: replay ? 'Asia/Shanghai' : undefined,
                       hour: '2-digit',
                       minute: '2-digit',
                       second: '2-digit',

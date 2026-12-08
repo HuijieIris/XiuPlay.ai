@@ -1,3 +1,4 @@
+import xiuxiuAvatar from './assets/xiuxiu-avatar.png';
 import type { NoobiPackId } from '../shared/contracts';
 import classicScene from './assets/noobi-packs/classic/scene.png';
 import helloKittyScene from './assets/noobi-packs/hellokitty/scene.png';
@@ -25,6 +26,7 @@ const frameAssets = import.meta.glob(
 ) as Record<string, string>;
 
 function frameSource(packId: NoobiPackId, filename: string): string {
+  if (packId === 'classic') return xiuxiuAvatar;
   const key = `./assets/noobi-packs/${packId}/frames/${filename}`;
   const source = frameAssets[key];
   if (!source) throw new Error(`Missing XiuPlay.ai animation frame: ${key}`);

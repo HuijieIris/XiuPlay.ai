@@ -2,7 +2,7 @@ import { Check, ChevronDown, Sparkles } from 'lucide-react';
 import React, { type KeyboardEvent } from 'react';
 
 import type { NoobiPackId } from '../../shared/contracts';
-import classicAvatar from '../assets/noobi-packs/classic/frames/sprite-idle-a.png';
+import classicAvatar from '../assets/xiuxiu-avatar.png';
 import classicScene from '../assets/noobi-packs/classic/scene.png';
 import helloKittyAvatar from '../assets/noobi-packs/hellokitty/frames/sprite-idle-a.png';
 import helloKittyScene from '../assets/noobi-packs/hellokitty/scene.png';
@@ -31,7 +31,7 @@ export const NOOBI_PACK_OPTIONS: readonly NoobiPackOption[] = [
     name: '经典工坊',
     eyebrow: 'CLASSIC STUDIO',
     description: '暖木工作室与原版 XiuPlay.ai，适合大多数游戏制作任务。',
-    avatarLabel: '经典制作人',
+    avatarLabel: 'Xiuxiu',
     avatarDescription: '热情、可靠的全能制作伙伴，适合陪你完成第一款游戏。',
     sceneDescription: '暖木色像素工作室，包含需求桌、装配台与试玩区。',
     sceneImage: classicScene,

@@ -35,7 +35,8 @@ describe('ProjectRail context menu', () => {
     expect(markup).toContain('mode-dashboard is-collapsed');
     expect(markup).toContain('class="brand" type="button" aria-label="展开首页侧栏"');
     expect(markup).not.toContain('class="rail-collapse"');
-    expect(markup).toContain('brand-monogram');
+    const brandButton = markup.match(/<button\b[^>]*aria-label="展开首页侧栏"[^>]*>([\s\S]*?)<\/button>/)?.[1];
+    expect(brandButton).toMatch(/<img\b(?=[^>]*\bsrc="[^"]*xiuplay-logo\.png")(?=[^>]*\balt="")[^>]*>/);
     expect(markup).toContain('class="compact-create" type="button" title="首页"');
     expect(markup).toContain('lucide-house');
     expect(markup).not.toContain('lucide-plus');

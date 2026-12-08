@@ -30,34 +30,28 @@ import type {
   RuntimeStatus,
 } from '../../shared/contracts';
 import { formatRelative, PROJECT_STATUS_LABELS } from '../ui';
+import { HomeSky } from './HomeSky';
+import { HomePointerTrail } from './HomePointerTrail';
 import { ModelPicker } from './ModelPicker';
 import { ProjectIconImage } from './ProjectIcon';
 import { RotatingIdeaInput } from './RotatingIdeaInput';
 
 const IDEA_STARTERS = [
   {
-    label: '平台动作',
-    prompt: '制作一个横版平台动作游戏，拥有流畅移动、冲刺、收集目标和可立即重玩的完整关卡。',
+    label: '悬疑推理',
+    prompt: '制作一个雨夜旅馆的互动推理剧本。玩家扮演调查者，搜查多个场景、询问证人，对照证词与物证。证据解锁不同质询，最后根据推理和选择进入不同结局。',
   },
   {
-    label: '射击',
-    prompt: '制作一个俯视角生存射击游戏，包含武器切换、敌人波次、受击反馈和完整胜负循环。',
+    label: '女性向剧情',
+    prompt: '制作一个女性向互动剧本。玩家扮演受邀重返故乡的女主，调查一封旧信，在不同人物之间作出信任选择。关系变化要影响可获得的线索、后续对话和结局。',
   },
   {
-    label: '竞速',
-    prompt: '制作一个有漂移、计时、检查点和对手车辆的街机竞速游戏。',
+    label: '分支叙事',
+    prompt: '制作一个由玩家选择推动的互动剧本。开场交代身份和目标，中段加入至少一次有代价的取舍，让早先的决定在后续场景和结局中产生可见后果。',
   },
   {
-    label: 'RPG',
-    prompt: '制作一个小型动作 RPG，包含探索、战斗、装备成长、任务目标和 Boss 战。',
-  },
-  {
-    label: '卡牌',
-    prompt: '制作一个卡牌策略游戏，卡牌拥有独立素材、出牌动效、回合反馈和可完成的一局。',
-  },
-  {
-    label: '3D 冒险',
-    prompt: '制作一个第三人称 3D 冒险游戏，包含移动、镜头、交互、敌人和完整目标。',
+    label: '3D 剧本探索',
+    prompt: '制作一个 3D 互动剧本游戏。玩家可以操控角色走动，在旧宅中调查物品、与人物对话、收集和出示证据，最终用自己的判断推动剧情并进入结局。',
   },
 ] as const;
 
@@ -119,7 +113,7 @@ export function HomeDashboard({
     [model, models],
   );
   const accountName = accountDisplayName(runtime);
-  const runtimeReady = runtime.state === 'ready' && Boolean(runtime.account);
+  const runtimeReady = runtime.state === 'ready' && (settings.agentProvider === 'qwen' || Boolean(runtime.account));
   const launchReady = runtimeReady && imageGenerationAvailable && idea.trim().length > 0 && !busy;
 
   useEffect(() => {
@@ -216,6 +210,8 @@ export function HomeDashboard({
 
   return (
     <section className="home-dashboard">
+      <HomeSky />
+      <HomePointerTrail />
       <header className="home-toolbar">
         <button
           className="home-mobile-menu"
@@ -243,7 +239,7 @@ export function HomeDashboard({
               <i /> {runtimeReady ? 'LOOP MODE 已就绪' : '完成运行时设置后开始'} <ArrowRight size={13} />
             </span>
             <h1 id="home-title">今天想做什么游戏，{accountName}？</h1>
-            <p>描述玩法、美术和你最在意的体验。XiuPlay.ai 会持续制作、试玩、评测和修复，直到得到可交付成品。</p>
+            <p>写下故事的开场、玩家扮演的角色，以及想让玩家做出的选择。</p>
 
             <div
               className={`home-prompt-card${dragActive ? ' is-dragging' : ''}`}
@@ -338,7 +334,7 @@ export function HomeDashboard({
                   aria-label={busy ? '正在创建游戏' : '发送游戏创意'}
                   disabled={!launchReady}
                   title={!runtimeReady
-                    ? '请先让 Codex 运行时就绪并完成登录'
+                    ? '请先在运行时与账户中完成配置'
                     : !imageGenerationAvailable
                       ? '请先配置图像服务或修复 Codex ImageGen'
                       : idea.trim() ? '创建项目并启动 Agent' : '先描述游戏创意'}
